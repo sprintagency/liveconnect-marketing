@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useReducer, useRef, useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
+import Button from "@/components/site/Button";
 import { links } from "@/lib/links";
 
 /* ============================================================
@@ -25,12 +24,15 @@ const RING_C = 339.29;
 /* ---------- small presentational helpers ---------- */
 
 /** SignalScore wordmark with a correctly-sized ™. */
-function Tm({ caps = false }: { caps?: boolean }) {
+function Tm() {
   return (
     <sup
       style={{
-        fontSize: caps ? "0.6em" : "0.5em",
-        verticalAlign: "super",
+        fontSize: "0.6em",
+        lineHeight: 0,
+        position: "relative",
+        top: "-0.45em",
+        verticalAlign: "baseline",
         fontWeight: 400,
         letterSpacing: 0,
       }}
@@ -39,11 +41,11 @@ function Tm({ caps = false }: { caps?: boolean }) {
     </sup>
   );
 }
-function Ss({ caps = false }: { caps?: boolean }) {
+function Ss() {
   return (
     <>
-      {caps ? "SIGNALSCORE" : "SignalScore"}
-      <Tm caps={caps} />
+      SignalScore
+      <Tm />
     </>
   );
 }
@@ -106,41 +108,18 @@ function Reveal({
   );
 }
 
-/** Numbered eyebrow row: 01 / WHY IT EXISTS */
+/** Small section label. */
 function Eyebrow({
-  n,
   label,
-  tone = "teal",
+  onLight = false,
 }: {
-  n: string;
   label: React.ReactNode;
-  tone?: "teal" | "tealDeep" | "gold";
+  onLight?: boolean;
 }) {
-  const num =
-    tone === "gold" ? "#c9a24b" : tone === "tealDeep" ? "#0a8f62" : "#08c888";
-  const rule =
-    tone === "gold"
-      ? "rgba(201,162,75,.45)"
-      : tone === "tealDeep"
-        ? "rgba(10,143,98,.4)"
-        : "rgba(8,200,136,.4)";
-  const lab = tone === "gold" ? "#d4b876" : tone === "tealDeep" ? "#8a877f" : "#6b6860";
   return (
-    <div className="mb-[22px] flex items-center gap-[14px]">
-      <span
-        className="font-display text-[14px] font-bold tracking-[1px]"
-        style={{ color: num }}
-      >
-        {n}
-      </span>
-      <span className="h-px w-[56px]" style={{ background: rule }} />
-      <span
-        className="text-[11.5px] font-semibold uppercase tracking-[2px]"
-        style={{ color: lab }}
-      >
-        {label}
-      </span>
-    </div>
+    <p className={`mb-4 text-[15px] font-semibold ${onLight ? "text-teal-ink" : "text-teal"}`}>
+      {label}
+    </p>
   );
 }
 
@@ -180,18 +159,17 @@ function ScoreRing({
             transition: animateFast
               ? "stroke-dashoffset .1s linear"
               : "stroke-dashoffset .4s cubic-bezier(.2,.7,.2,1)",
-            filter: "drop-shadow(0 0 7px rgba(8,200,136,.42))",
           }}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <div className="font-display text-[46px] font-normal leading-none">
           {score}
-          {suffix && <span className="text-[22px] text-[#7d7a72]">{suffix}</span>}
+          {suffix && <span className="text-[22px] text-on-dark">{suffix}</span>}
         </div>
         {showTm && (
-          <div className="mt-[2px] text-[10px] tracking-[1.5px] text-[#7d7a72]">
-            <Ss caps />
+          <div className="mt-[2px] text-[12px] text-on-dark">
+            <Ss />
           </div>
         )}
       </div>
@@ -202,7 +180,7 @@ function ScoreRing({
 /** Qualitative weight chip: conveys relative importance without a number. */
 function TierChip({ tier }: { tier: string }) {
   return (
-    <span className="rounded-full bg-[rgba(8,200,136,.1)] px-[9px] py-[3px] text-[10px] font-semibold uppercase tracking-[1.2px] text-[#4be0ab]">
+    <span className="rounded-full bg-[rgba(8,200,136,.1)] px-[9px] py-[3px] text-[12.5px] font-semibold text-[#4be0ab]">
       {tier}
     </span>
   );
@@ -257,26 +235,22 @@ function nodePos() {
 
 /* ---------- content constants ---------- */
 
-const CYCLE_WORDS = ["RELEVANT", "RECIPROCATED", "SUSTAINED"];
+const CYCLE_WORDS = ["Relevant", "Reciprocated", "Sustained"];
 
 const PRINCIPLES = [
   {
-    n: "01",
     t: "Quality over volume",
     b: "The system caps how many people one attendee can reach. You cannot buy a high score by working the whole room.",
   },
   {
-    n: "02",
     t: "Reciprocity is the signal",
     b: "A one-way save is noise. A mutual tie, where both saved each other or both replied, is the atomic unit of a real connection.",
   },
   {
-    n: "03",
     t: "Nobody leaves alone",
     b: "The heaviest weight of all is inclusion: the fraction of the room that left with at least one real tie. Not a place where the popular get more popular.",
   },
   {
-    n: "04",
     t: "Always explainable",
     b: "Every score ships with its sub-scores. Never a black box. Personal scores stay private, never a leaderboard.",
   },
@@ -292,10 +266,10 @@ const GLOSSARY = [
 ];
 
 const PERSONAL_BARS = [
-  { key: "rq", label: "Reciprocity quality", tier: "HEAVIEST" },
-  { key: "cd", label: "Connection depth", tier: "MAJOR" },
-  { key: "rel", label: "Relevance", tier: "MODERATE" },
-  { key: "ft", label: "Follow-through", tier: "MODERATE" },
+  { key: "rq", label: "Reciprocity quality", tier: "Heaviest" },
+  { key: "cd", label: "Connection depth", tier: "Major" },
+  { key: "rel", label: "Relevance", tier: "Moderate" },
+  { key: "ft", label: "Follow-through", tier: "Moderate" },
 ] as const;
 
 const FUNNEL_STAGES = [
@@ -310,31 +284,31 @@ const EVENT_INPUTS = [
   {
     key: "eIncl",
     label: "Inclusion",
-    tier: "HEAVIEST",
+    tier: "Heaviest",
     hint: "Fraction of the room who made at least one mutual tie.",
   },
   {
     key: "eRecip",
     label: "Reciprocity rate",
-    tier: "MAJOR",
+    tier: "Major",
     hint: "Of pairs who interacted at all, the fraction that went mutual.",
   },
   {
     key: "eRel",
     label: "Relevance",
-    tier: "MAJOR",
+    tier: "Major",
     hint: "Average fit of the mutual ties that formed.",
   },
   {
     key: "eConn",
     label: "Connectivity",
-    tier: "SUPPORTING",
+    tier: "Supporting",
     hint: "Largest connected cluster over the whole room. One web, or scattered cliques.",
   },
   {
     key: "eConv",
     label: "Conversion",
-    tier: "SUPPORTING",
+    tier: "Supporting",
     hint: "Of conversations started, the fraction that got a reply.",
   },
 ] as const;
@@ -359,11 +333,11 @@ const GUARDRAILS = [
 ];
 
 const SEGMENTS = [
-  { t: "Hub", d: "A natural connector, many mutual ties.", c: "#08c888" },
-  { t: "Broker", d: "Bridges otherwise separate clusters.", c: "#4be0ab" },
-  { t: "Specialist", d: "Few ties, but high relevance. Quiet value.", c: "#7de3c0" },
-  { t: "Wallflower", d: "Present, no tie yet. The person to help next.", c: "#c9a24b" },
-  { t: "Connected", d: "A healthy, ordinary middle.", c: "#5f5d56" },
+  { t: "Hub", d: "A natural connector, many mutual ties." },
+  { t: "Broker", d: "Bridges otherwise separate clusters." },
+  { t: "Specialist", d: "Few ties, but high relevance. Quiet value." },
+  { t: "Wallflower", d: "Present, no tie yet. The person to help next." },
+  { t: "Connected", d: "A healthy, ordinary middle." },
 ];
 
 const ROADMAP = [
@@ -489,7 +463,9 @@ export default function SignalScoreExplainer() {
       };
       raf = requestAnimationFrame(tick);
     }
-    const cyc = setInterval(() => setCycle((c) => (c + 1) % 3), 1700);
+    const cyc = reduce
+      ? undefined
+      : setInterval(() => setCycle((c) => (c + 1) % 3), 1700);
     return () => {
       cancelAnimationFrame(raf);
       clearTimeout(settle);
@@ -582,9 +558,9 @@ export default function SignalScoreExplainer() {
   /* ---- redistribution donut ---- */
   const pieSlices = [
     { label: "Reciprocity quality", w: pw.rq, color: "#08c888" },
-    { label: "Connection depth", w: pw.cd, color: "#4be0ab" },
-    { label: "Relevance", w: pw.rel, color: "#b9f0dd" },
-    { label: "Follow-through", w: pw.ft, color: "#0a6b49" },
+    { label: "Connection depth", w: pw.cd, color: "#046b4a" },
+    { label: "Relevance", w: pw.rel, color: "#c9a24b" },
+    { label: "Follow-through", w: pw.ft, color: "#1a1912" },
   ].filter((s) => s.w > 0.0001);
   const PIE_R = 62;
   const PIE_C = 2 * Math.PI * PIE_R;
@@ -593,43 +569,29 @@ export default function SignalScoreExplainer() {
   const positions = nodePos();
 
   return (
-    <div className="overflow-x-clip bg-[#0b0b0c] font-body text-[#f4f0e8] antialiased">
+    <div className="overflow-x-clip bg-[#16150f] font-body text-[#f4f0e8] antialiased">
       {/* range thumb styling, scoped to this page */}
       <style>{`
-        .ss-range{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:99px;background:rgba(255,255,255,.14);outline:none;cursor:pointer;}
+        .ss-range{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:99px;background:rgba(255,255,255,.14);cursor:pointer;}
         .ss-range.onlight{background:rgba(20,19,13,.16);}
-        .ss-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;background:#08c888;border:3px solid #0b0b0c;box-shadow:0 2px 10px rgba(8,200,136,.5);cursor:pointer;transition:transform .12s;}
+        .ss-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;background:#08c888;border:3px solid #16150f;cursor:pointer;transition:transform .12s;}
         .ss-range.onlight::-webkit-slider-thumb{border-color:#f4f0e8;}
         .ss-range::-webkit-slider-thumb:hover{transform:scale(1.13);}
-        .ss-range::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#08c888;border:3px solid #0b0b0c;cursor:pointer;}
+        .ss-range::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#08c888;border:3px solid #16150f;cursor:pointer;}
         .ss-range.onlight::-moz-range-thumb{border-color:#f4f0e8;}
       `}</style>
 
       {/* ============ HERO ============ */}
       <section
-        className="relative flex min-h-[92svh] flex-col items-center justify-center overflow-hidden px-6 pb-[72px] pt-[76px] text-center"
-        style={{ background: "radial-gradient(120% 90% at 50% 0%,#16150f 0%,#0b0b0c 62%)" }}
+        className="relative flex flex-col items-center justify-center overflow-hidden px-6 pb-20 pt-16 md:pt-24 text-center"
       >
-        <div
-          className="pointer-events-none absolute left-1/2 top-[-32%] h-[900px] w-[min(900px,130vw)] -translate-x-1/2"
-          style={{ background: "radial-gradient(circle,rgba(8,200,136,.15),transparent 62%)" }}
-        />
-        <Image
-          src="/assets/liveconnect_clr_w.svg"
-          alt="LiveConnect"
-          width={140}
-          height={25}
-          priority
-          className="relative z-[2] mb-[46px]"
-          style={{ height: 25, width: "auto" }}
-        />
-        <Reveal className="relative z-[2] mb-8 inline-flex flex-wrap items-center justify-center gap-3 text-[13px] tracking-[.2px]">
+        <Reveal className="relative z-[2] mb-8 inline-flex flex-wrap items-center justify-center gap-2.5 text-[15px]">
           {CYCLE_WORDS.map((w, i) => (
             <span key={w} className="contents">
-              {i > 0 && <span className="text-[#3a3833]">/</span>}
+              {i > 0 && <span className="text-[#6b6659]">/</span>}
               <span
-                className="font-semibold tracking-[1.5px] transition-colors duration-[550ms]"
-                style={{ color: cycle === i ? "#4be0ab" : "#56544d" }}
+                className="font-semibold transition-colors duration-[550ms]"
+                style={{ color: cycle === i ? "#4be0ab" : "#8f897b" }}
               >
                 {w}
               </span>
@@ -637,12 +599,12 @@ export default function SignalScoreExplainer() {
           ))}
         </Reveal>
         <Reveal className="relative z-[2]">
-          <h1 className="m-0 max-w-[15ch] font-display text-[clamp(40px,8vw,88px)] font-normal leading-[0.98] tracking-[-0.03em]">
+          <h1 className="m-0 type-hero max-w-[15ch]">
             A single number for the quality of a room.
           </h1>
         </Reveal>
-        <Reveal className="relative z-[2] mt-10" delay={0.05}>
-          <p className="m-0 max-w-[58ch] text-[clamp(16px,2.4vw,20px)] leading-[1.55] text-[#a7a49b]">
+        <Reveal className="relative z-[2] mt-7" delay={0.05}>
+          <p className="m-0 max-w-[58ch] text-[clamp(16px,2.4vw,20px)] leading-[1.55] text-on-dark">
             <Ss /> measures relevant, reciprocated, followed-through connections.
             Computed from what actually happened in the room, never from
             headcount, badge scans or app opens.
@@ -650,7 +612,7 @@ export default function SignalScoreExplainer() {
         </Reveal>
         <Reveal className="relative z-[2] mt-12 flex flex-col items-center gap-[18px]" delay={0.1}>
           <ScoreRing score={heroScore} size={224} strokeWidth={9} animateFast showTm />
-          <p className="m-0 max-w-[34ch] text-[14px] leading-[1.5] text-[#8b887f]">
+          <p className="m-0 max-w-[34ch] text-[14px] leading-[1.5] text-on-dark">
             Two connections. Both mutual, both relevant, both replied to. That is
             an 86. Depth beats breadth.
           </p>
@@ -658,15 +620,15 @@ export default function SignalScoreExplainer() {
       </section>
 
       {/* ============ 01 PHILOSOPHY ============ */}
-      <section className="bg-[#0b0b0c] px-6 py-[clamp(80px,12vw,140px)]">
-        <div className="mx-auto max-w-[1120px]">
-          <Reveal className="mb-[60px] max-w-[64ch]">
-            <Eyebrow n="01" label="Why it exists" />
-            <h2 className="m-0 mb-9 font-display text-[clamp(30px,5vw,52px)] font-normal leading-[1.05] tracking-[-0.02em]">
+      <section className="bg-[#16150f] px-5 md:px-8 py-[clamp(72px,9vw,128px)]">
+        <div className="mx-auto max-w-[1200px]">
+          <Reveal className="mb-[60px] max-w-[760px]">
+            <Eyebrow label="Why it exists" />
+            <h2 className="type-title m-0 mb-6">
               Most tools measure volume. Volume is easy to game and tells you
               nothing.
             </h2>
-            <p className="m-0 text-[clamp(15px,2vw,18px)] leading-[1.6] text-[#a7a49b]">
+            <p className="m-0 text-[clamp(15px,2vw,18px)] leading-[1.6] text-on-dark">
               Tickets sold, badges scanned, messages sent. None of it says whether
               the room worked, whether people left with connections that matter.{" "}
               <Ss /> is built on four principles.
@@ -675,17 +637,14 @@ export default function SignalScoreExplainer() {
           <div className="grid grid-cols-[repeat(auto-fit,minmax(255px,1fr))] gap-5">
             {PRINCIPLES.map((p, i) => (
               <Reveal
-                key={p.n}
+                key={p.t}
                 delay={i * 0.08}
-                className="rounded-[20px] border border-white/[0.07] bg-[#141310] px-7 py-8"
+                className="rounded-[20px] border border-line-dark bg-charcoal-2 px-7 py-8"
               >
-                <div className="mb-[18px] font-display text-[30px] font-normal text-[#08c888]">
-                  {p.n}
-                </div>
                 <h3 className="m-0 mb-[14px] font-display text-[21px] font-bold tracking-[-0.01em]">
                   {p.t}
                 </h3>
-                <p className="m-0 text-[14.5px] leading-[1.6] text-[#9a978f]">{p.b}</p>
+                <p className="m-0 text-[14.5px] leading-[1.6] text-on-dark">{p.b}</p>
               </Reveal>
             ))}
           </div>
@@ -694,16 +653,15 @@ export default function SignalScoreExplainer() {
 
       {/* ============ 02 EDGES VS TIES (GRAPH) ============ */}
       <section
-        className="px-6 py-[clamp(80px,12vw,140px)]"
-        style={{ background: "linear-gradient(180deg,#0b0b0c,#100f0c)" }}
+        className="bg-[#16150f] px-5 md:px-8 pb-[clamp(72px,9vw,128px)]"
       >
-        <div className="mx-auto max-w-[1120px]">
-          <Reveal className="mb-[44px] max-w-[64ch]">
-            <Eyebrow n="02" label="The crux of the model" />
-            <h2 className="m-0 mb-9 font-display text-[clamp(30px,5vw,52px)] font-normal leading-[1.05] tracking-[-0.02em]">
+        <div className="mx-auto max-w-[1200px]">
+          <Reveal className="mb-[44px] max-w-[760px]">
+            <Eyebrow label="The crux of the model" />
+            <h2 className="type-title m-0 mb-6">
               An edge is interest. A tie is a connection.
             </h2>
-            <p className="m-0 text-[clamp(15px,2vw,18px)] leading-[1.6] text-[#a7a49b]">
+            <p className="m-0 text-[clamp(15px,2vw,18px)] leading-[1.6] text-on-dark">
               Tap any link in the room to cycle it: nothing, a one-way reach (a
               save or an intro), then a reciprocated tie (both saved, or both
               replied). Only ties move the score.
@@ -711,7 +669,7 @@ export default function SignalScoreExplainer() {
           </Reveal>
 
           <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] items-center gap-7">
-            <Reveal className="rounded-[24px] border border-white/[0.07] bg-[#141310] px-[14px] pb-1 pt-[14px]">
+            <Reveal className="rounded-[24px] border border-line-dark bg-charcoal-2 px-[14px] pb-1 pt-[14px]">
               <svg viewBox="0 0 400 350" style={{ width: "100%", height: "auto", display: "block" }}>
                 {st.edges.map((e, idx) => {
                   const A = positions[e.a];
@@ -722,7 +680,6 @@ export default function SignalScoreExplainer() {
                         <line
                           x1={A.x} y1={A.y} x2={B.x} y2={B.y}
                           stroke="#08c888" strokeWidth={4.5} strokeLinecap="round"
-                          style={{ filter: "drop-shadow(0 0 4px rgba(8,200,136,.55))" }}
                         />
                       ) : e.s === 1 ? (
                         <line
@@ -736,7 +693,16 @@ export default function SignalScoreExplainer() {
                         x1={A.x} y1={A.y} x2={B.x} y2={B.y}
                         stroke="transparent" strokeWidth={20}
                         style={{ cursor: "pointer" }}
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`${INITIALS[e.a]} and ${INITIALS[e.b]}: ${["no link", "one-way reach", "reciprocated tie"][e.s]}`}
+                        className="focus-visible:stroke-white/25 focus-visible:outline-none"
                         onClick={() => dispatch({ type: "cycleEdge", idx })}
+                        onKeyDown={(ev) => {
+                          if (ev.key !== "Enter" && ev.key !== " ") return;
+                          ev.preventDefault();
+                          dispatch({ type: "cycleEdge", idx });
+                        }}
                       />
                     </g>
                   );
@@ -750,7 +716,6 @@ export default function SignalScoreExplainer() {
                         fill={hasTie ? "#08c888" : "#26241d"}
                         stroke={hasTie ? "#08c888" : "rgba(255,255,255,.14)"}
                         strokeWidth={2}
-                        style={hasTie ? { filter: "drop-shadow(0 0 6px rgba(8,200,136,.5))" } : undefined}
                       />
                       <text
                         x={P.x} y={P.y + 4} textAnchor="middle"
@@ -765,44 +730,44 @@ export default function SignalScoreExplainer() {
                 })}
               </svg>
               <div className="flex flex-wrap justify-center gap-4 px-2 pb-[14px] pt-[2px]">
-                <span className="inline-flex items-center gap-[7px] text-[12px] text-[#8b887f]">
+                <span className="inline-flex items-center gap-[7px] text-[14px] text-on-dark">
                   <span className="w-5 border-t-2 border-dashed border-[#6d6a62]" /> one-way reach
                 </span>
-                <span className="inline-flex items-center gap-[7px] text-[12px] text-[#8b887f]">
-                  <span className="h-1 w-5 rounded-sm bg-[#08c888]" /> reciprocated tie
+                <span className="inline-flex items-center gap-[7px] text-[14px] text-on-dark">
+                  <span className="h-1 w-5 rounded-sm bg-teal" /> reciprocated tie
                 </span>
               </div>
             </Reveal>
 
             <Reveal delay={0.1}>
               <div className="mb-[22px] flex flex-wrap gap-4">
-                <div className="min-w-[130px] flex-1 rounded-[18px] border border-white/[0.07] bg-[#141310] px-[22px] py-5">
-                  <div className="font-display text-[44px] font-normal leading-none text-[#08c888]">{ties.length}</div>
-                  <div className="mt-[6px] text-[13px] text-[#9a978f]">reciprocated ties</div>
+                <div className="min-w-[130px] flex-1 rounded-[18px] border border-line-dark bg-charcoal-2 px-[22px] py-5">
+                  <div className="font-display text-[44px] font-normal leading-none text-teal">{ties.length}</div>
+                  <div className="mt-[6px] text-[14px] text-on-dark">reciprocated ties</div>
                 </div>
-                <div className="min-w-[130px] flex-1 rounded-[18px] border border-white/[0.07] bg-[#141310] px-[22px] py-5">
+                <div className="min-w-[130px] flex-1 rounded-[18px] border border-line-dark bg-charcoal-2 px-[22px] py-5">
                   <div className="font-display text-[44px] font-normal leading-none">
                     {gIncl}
-                    <span className="text-[22px] text-[#7d7a72]">/8</span>
+                    <span className="text-[22px] text-on-dark">/8</span>
                   </div>
-                  <div className="mt-[6px] text-[13px] text-[#9a978f]">left with a real tie</div>
+                  <div className="mt-[6px] text-[14px] text-on-dark">left with a real tie</div>
                 </div>
               </div>
 
               <div className="mb-[26px] rounded-[18px] border border-[rgba(8,200,136,.22)] bg-[rgba(8,200,136,.06)] px-[22px] py-5">
                 <div className="mb-2 flex items-baseline justify-between">
-                  <span className="text-[12.5px] tracking-[1.5px] text-[#4be0ab]">ROOM SIGNAL</span>
+                  <span className="text-[14px] font-semibold text-[#4be0ab]">Room signal</span>
                   <span className="font-display text-[34px] font-normal leading-none">{gScore}</span>
                 </div>
                 <div className="h-[7px] overflow-hidden rounded-full bg-white/10">
                   <div
-                    className="h-full rounded-full bg-[#08c888] transition-[width] duration-500"
+                    className="h-full rounded-full bg-teal transition-[width] duration-500"
                     style={{ width: `${gScore}%`, transitionTimingFunction: "cubic-bezier(.2,.7,.2,1)" }}
                   />
                 </div>
               </div>
 
-              <div className="mb-3 text-[11.5px] tracking-[1.5px] text-[#7d7a72]">SEE THE POINT IN ONE TAP</div>
+              <div className="mb-3 text-[14px] font-semibold text-on-dark">See the point in one tap</div>
               <div className="flex flex-wrap gap-3">
                 <button
                   onClick={() => dispatch({ type: "graph", edges: GRAPH_SPAM, last: "spam" })}
@@ -812,28 +777,28 @@ export default function SignalScoreExplainer() {
                 </button>
                 <button
                   onClick={() => dispatch({ type: "graph", edges: GRAPH_TIES, last: "ties" })}
-                  className="min-w-[150px] flex-1 rounded-full bg-[#08c888] px-[18px] py-[14px] text-[14px] font-bold leading-none text-[#14130d] transition-transform hover:-translate-y-0.5"
+                  className="min-w-[150px] flex-1 rounded-full bg-teal px-[18px] py-[14px] text-[14px] font-bold leading-none text-ink transition-transform hover:bg-[#2ad79c]"
                 >
                   Build two real ties
                 </button>
               </div>
               <button
                 onClick={() => dispatch({ type: "graph", edges: GRAPH_START, last: null })}
-                className="mt-3 cursor-pointer border-none bg-none p-1 text-[13px] text-[#7d7a72] underline"
+                className="mt-3 cursor-pointer border-none bg-none p-1 text-[14px] text-on-dark underline"
               >
                 reset the room
               </button>
-              <p className="m-0 mt-[14px] text-[13.5px] leading-[1.55] text-[#8b887f]">{gMsg}</p>
+              <p className="m-0 mt-[14px] text-[14px] leading-[1.55] text-on-dark">{gMsg}</p>
             </Reveal>
           </div>
         </div>
       </section>
 
       {/* ============ GLOSSARY (added helper) ============ */}
-      <section className="bg-[#0b0b0c] px-6 pb-[clamp(60px,9vw,90px)]">
-        <div className="mx-auto max-w-[1120px]">
+      <section className="bg-[#16150f] px-5 md:px-8 pb-[clamp(60px,9vw,90px)]">
+        <div className="mx-auto max-w-[1200px]">
           <Reveal className="mb-8 flex items-center gap-[14px]">
-            <span className="text-[11.5px] font-semibold uppercase tracking-[2px] text-[#6b6860]">
+            <span className="text-[15px] font-semibold text-on-dark">
               The words we use
             </span>
             <span className="h-px flex-1 bg-white/[0.08]" />
@@ -842,7 +807,7 @@ export default function SignalScoreExplainer() {
             {GLOSSARY.map((g, i) => (
               <Reveal key={g.t} delay={i * 0.05} className="border-l-2 border-[rgba(8,200,136,.4)] pl-4">
                 <div className="font-display text-[17px] font-bold leading-tight text-[#f4f0e8]">{g.t}</div>
-                <p className="m-0 mt-2.5 text-[13.5px] leading-[1.6] text-[#9a978f]">{g.d}</p>
+                <p className="m-0 mt-2.5 text-[14px] leading-[1.6] text-on-dark">{g.d}</p>
               </Reveal>
             ))}
           </div>
@@ -850,14 +815,14 @@ export default function SignalScoreExplainer() {
       </section>
 
       {/* ============ 03 PERSONAL PLAYGROUND ============ */}
-      <section className="bg-[#f4f0e8] px-6 py-[clamp(80px,12vw,140px)] text-[#14130d]">
-        <div className="mx-auto max-w-[1120px]">
-          <Reveal className="mb-[52px] max-w-[64ch]">
-            <Eyebrow n="03" label={<>Personal <Ss caps />, live</>} tone="tealDeep" />
-            <h2 className="m-0 mb-9 font-display text-[clamp(30px,5vw,52px)] font-normal leading-[1.05] tracking-[-0.02em]">
+      <section className="bg-[#f4f0e8] px-5 md:px-8 py-[clamp(72px,9vw,128px)] text-ink">
+        <div className="mx-auto max-w-[1200px]">
+          <Reveal className="mb-[52px] max-w-[760px]">
+            <Eyebrow label={<>Personal <Ss />, live</>} onLight />
+            <h2 className="type-title m-0 mb-6">
               How well did I network? Four inputs, one honest number.
             </h2>
-            <p className="m-0 text-[clamp(15px,2vw,18px)] leading-[1.6] text-[#5f5d56]">
+            <p className="m-0 text-[clamp(15px,2vw,18px)] leading-[1.6] text-body">
               Move the sliders and watch a live model of the score respond. It
               shows what each input <em>does</em>. The exact weighting stays under
               the hood.
@@ -898,14 +863,14 @@ export default function SignalScoreExplainer() {
             </Reveal>
 
             {/* result card */}
-            <Reveal delay={0.1} className="rounded-[26px] bg-[#14130d] p-[clamp(26px,4vw,38px)] text-[#f4f0e8]">
+            <Reveal delay={0.1} className="rounded-[26px] bg-charcoal p-[clamp(26px,4vw,38px)] text-[#f4f0e8]">
               <div className="mb-7 flex flex-wrap items-center gap-6">
                 <ScoreRing score={pScore} size={142} />
                 <div className="min-w-[150px] flex-1">
-                  <div className="mb-[6px] text-[12px] tracking-[1.5px] text-[#7d7a72]">
-                    PERSONAL <Ss caps />
+                  <div className="mb-[6px] text-[14px] font-semibold text-on-dark">
+                    Personal <Ss />
                   </div>
-                  <div className="text-[14px] leading-[1.5] text-[#a7a49b]">{pVerdict}</div>
+                  <div className="text-[14px] leading-[1.5] text-on-dark">{pVerdict}</div>
                 </div>
               </div>
 
@@ -915,7 +880,7 @@ export default function SignalScoreExplainer() {
                   const pct = Math.round((pRaw[b.key] ?? 0) * 100);
                   return (
                     <div key={b.key} style={{ opacity: dim ? 0.32 : 1, transition: "opacity .3s" }}>
-                      <div className="mb-[6px] flex items-center justify-between gap-3 text-[13px]">
+                      <div className="mb-[6px] flex items-center justify-between gap-3 text-[14px]">
                         <span className="flex items-center gap-2 text-[#c9c6bd]">
                           {b.label} <TierChip tier={b.tier} />
                         </span>
@@ -923,7 +888,7 @@ export default function SignalScoreExplainer() {
                       </div>
                       <div className="h-[6px] overflow-hidden rounded-full bg-white/[0.08]">
                         <div
-                          className="h-full bg-[#08c888] transition-[width] duration-[350ms]"
+                          className="h-full bg-teal transition-[width] duration-[350ms]"
                           style={{ width: dim ? "0%" : `${pct}%` }}
                         />
                       </div>
@@ -932,19 +897,19 @@ export default function SignalScoreExplainer() {
                 })}
               </div>
 
-              <div className="mt-6 border-t border-white/[0.08] pt-5 font-display text-[clamp(13px,2.4vw,15px)] leading-[1.7] tracking-[.2px] text-[#8b887f]">
+              <div className="mt-6 border-t border-line-dark pt-5 font-display text-[clamp(13px,2.4vw,15px)] leading-[1.7] tracking-[.2px] text-on-dark">
                 {pReadout}
               </div>
             </Reveal>
           </div>
 
           {/* worked example (added helper) */}
-          <Reveal className="mt-12 max-w-[760px] rounded-[22px] border border-[rgba(20,19,13,.1)] bg-white px-7 py-8" delay={0.05}>
-            <div className="mb-3 text-[11.5px] font-semibold uppercase tracking-[2px] text-[#0a8f62]">
+          <Reveal className="mt-12 max-w-[760px] rounded-[22px] border border-[rgba(20,19,13,.1)] bg-paper px-7 py-8" delay={0.05}>
+            <div className="mb-3 text-[15px] font-semibold text-teal-ink">
               A worked example
             </div>
-            <p className="m-0 text-[15.5px] leading-[1.65] text-[#5f5d56]">
-              <strong className="text-[#14130d]">Dana at a 40-person founder dinner.</strong>{" "}
+            <p className="m-0 text-[15.5px] leading-[1.65] text-body">
+              <strong className="text-ink">Dana at a 40-person founder dinner.</strong>{" "}
               She reaches out to six people over the night. Three of them save her
               back or reply: three real ties from six attempts, so her reciprocity
               quality is high. Two of those ties are a genuine fit for what
@@ -960,15 +925,15 @@ export default function SignalScoreExplainer() {
       </section>
 
       {/* ============ 04 FUNNEL ============ */}
-      <section className="bg-[#0b0b0c] px-6 py-[clamp(80px,12vw,130px)]">
-        <div className="mx-auto max-w-[1120px]">
-          <Reveal className="mb-[46px] max-w-[64ch]">
-            <Eyebrow n="04" label="The follow-through funnel" />
-            <h2 className="m-0 mb-9 font-display text-[clamp(30px,5vw,52px)] font-normal leading-[1.05] tracking-[-0.02em]">
+      <section className="bg-[#f4f0e8] px-5 md:px-8 pb-[clamp(72px,9vw,128px)] text-ink">
+        <div className="mx-auto max-w-[1200px]">
+          <Reveal className="mb-[46px] max-w-[760px]">
+            <Eyebrow label="The follow-through funnel" onLight />
+            <h2 className="type-title m-0 mb-6">
               A ratchet, not a sum. You get credit for the furthest point you
               reached.
             </h2>
-            <p className="m-0 text-[clamp(15px,2vw,18px)] leading-[1.6] text-[#a7a49b]">
+            <p className="m-0 text-[clamp(15px,2vw,18px)] leading-[1.6] text-body">
               Tap a stage. It mirrors a real relationship funnel: showing up,
               noticing someone, saving them, reaching out, then a two-way
               conversation. This feeds follow-through in the score above.
@@ -980,17 +945,18 @@ export default function SignalScoreExplainer() {
               return (
                 <button
                   key={s.v}
+                  aria-pressed={on}
                   onClick={() => dispatch({ type: "set", key: "pFunnel", value: s.v })}
-                  className="min-w-[150px] flex-1 rounded-[16px] border border-white/[0.08] p-5 text-left transition-all duration-[250ms]"
-                  style={{ background: on ? "rgba(8,200,136,.12)" : "rgba(255,255,255,.03)" }}
+                  className="min-w-[150px] flex-1 rounded-[16px] border border-border p-5 text-left transition-all duration-[250ms]"
+                  style={{ background: on ? "#14130d" : "#fcfaf6" }}
                 >
                   <div
                     className="mb-[10px] font-display text-[26px] leading-none"
-                    style={{ color: on ? "#08c888" : "#5f5d56" }}
+                    style={{ color: on ? "#08c888" : "#6b6659" }}
                   >
                     {s.v.toFixed(1)}
                   </div>
-                  <div className="text-[14px] font-semibold" style={{ color: on ? "#f4f0e8" : "#7d7a72" }}>
+                  <div className="text-[14px] font-semibold" style={{ color: on ? "#f4f0e8" : "#5c574c" }}>
                     {s.label}
                   </div>
                 </button>
@@ -1001,15 +967,15 @@ export default function SignalScoreExplainer() {
       </section>
 
       {/* ============ 05 EVENT PLAYGROUND ============ */}
-      <section className="bg-[#f4f0e8] px-6 py-[clamp(80px,12vw,140px)] text-[#14130d]">
-        <div className="mx-auto max-w-[1120px]">
-          <Reveal className="mb-[52px] max-w-[64ch]">
-            <Eyebrow n="05" label={<>Event <Ss caps />, live</>} tone="tealDeep" />
-            <h2 className="m-0 mb-9 font-display text-[clamp(30px,5vw,52px)] font-normal leading-[1.05] tracking-[-0.02em]">
+      <section className="bg-[#f4f0e8] px-5 md:px-8 pb-[clamp(72px,9vw,128px)] text-ink">
+        <div className="mx-auto max-w-[1200px]">
+          <Reveal className="mb-[52px] max-w-[760px]">
+            <Eyebrow label={<>Event <Ss />, live</>} onLight />
+            <h2 className="type-title m-0 mb-6">
               How well did the room connect? Five rates, comparable across any
               size.
             </h2>
-            <p className="m-0 text-[clamp(15px,2vw,18px)] leading-[1.6] text-[#5f5d56]">
+            <p className="m-0 text-[clamp(15px,2vw,18px)] leading-[1.6] text-body">
               Inclusion carries the heaviest weight. The dashboard always surfaces
               the weakest link, so an organizer knows exactly what to fix next.
             </p>
@@ -1033,14 +999,14 @@ export default function SignalScoreExplainer() {
               ))}
             </Reveal>
 
-            <Reveal delay={0.1} className="rounded-[26px] bg-[#14130d] p-[clamp(26px,4vw,38px)] text-[#f4f0e8]">
+            <Reveal delay={0.1} className="rounded-[26px] bg-charcoal p-[clamp(26px,4vw,38px)] text-[#f4f0e8]">
               <div className="mb-[26px] flex flex-wrap items-center gap-6">
                 <ScoreRing score={eScore} size={142} />
                 <div className="min-w-[150px] flex-1">
-                  <div className="mb-[6px] text-[12px] tracking-[1.5px] text-[#7d7a72]">
-                    EVENT <Ss caps />
+                  <div className="mb-[6px] text-[14px] font-semibold text-on-dark">
+                    Event <Ss />
                   </div>
-                  <div className="text-[14px] leading-[1.5] text-[#a7a49b]">
+                  <div className="text-[14px] leading-[1.5] text-on-dark">
                     Drag the rates and watch the number respond. What counts as a
                     good score depends on the room, not a fixed bar.
                   </div>
@@ -1048,14 +1014,14 @@ export default function SignalScoreExplainer() {
               </div>
 
               <div className="rounded-[16px] border border-[rgba(8,200,136,.22)] bg-[rgba(8,200,136,.06)] px-[22px] py-5">
-                <div className="mb-2 text-[11.5px] tracking-[1.5px] text-[#4be0ab]">WEAKEST LINK</div>
+                <div className="mb-2 text-[14px] font-semibold text-[#4be0ab]">Weakest link</div>
                 <div className="mb-2 font-display text-[20px] font-bold">{eWeak.label}</div>
-                <div className="text-[13.5px] leading-[1.55] text-[#a7a49b]">{eWeak.advice}</div>
+                <div className="text-[14px] leading-[1.55] text-on-dark">{eWeak.advice}</div>
               </div>
 
-              <div className="mt-[22px] border-t border-white/[0.08] pt-5">
-                <div className="mb-3 text-[11.5px] tracking-[1.5px] text-[#7d7a72]">SAFETY GATE</div>
-                <div className="text-[13.5px] leading-[1.55] text-[#8b887f]">
+              <div className="mt-[22px] border-t border-line-dark pt-5">
+                <div className="mb-3 text-[14px] font-semibold text-on-dark">Safety gate</div>
+                <div className="text-[14px] leading-[1.55] text-on-dark">
                   Below a minimum number of check-ins, <Ss /> returns no number at
                   all. A tiny room produces a misleading figure, so we show nothing
                   rather than something fake.
@@ -1067,14 +1033,14 @@ export default function SignalScoreExplainer() {
       </section>
 
       {/* ============ 06 WEIGHT REDISTRIBUTION ============ */}
-      <section className="bg-[#0b0b0c] px-6 py-[clamp(80px,12vw,140px)]">
-        <div className="mx-auto max-w-[1120px]">
-          <Reveal className="mb-12 max-w-[64ch]">
-            <Eyebrow n="06" label="Never undefined" />
-            <h2 className="m-0 mb-9 font-display text-[clamp(30px,5vw,52px)] font-normal leading-[1.05] tracking-[-0.02em]">
+      <section className="bg-[#f4f0e8] px-5 md:px-8 pb-[clamp(72px,9vw,128px)] text-ink">
+        <div className="mx-auto max-w-[1200px]">
+          <Reveal className="mb-12 max-w-[760px]">
+            <Eyebrow label="Never undefined" onLight />
+            <h2 className="type-title m-0 mb-6">
               If relevance is unavailable, its share is redistributed, not dropped.
             </h2>
-            <p className="m-0 text-[clamp(15px,2vw,18px)] leading-[1.6] text-[#a7a49b]">
+            <p className="m-0 text-[clamp(15px,2vw,18px)] leading-[1.6] text-body">
               Turn the AI relevance signal off. Its share is spread proportionally
               across the other three components, so they still sum to one and the
               score stays on the same 0–100 scale.
@@ -1085,7 +1051,7 @@ export default function SignalScoreExplainer() {
             <Reveal className="flex justify-center">
               <div className="relative w-[min(320px,80vw)]">
                 <svg viewBox="0 0 180 180" style={{ width: "100%", height: "auto", transform: "rotate(-90deg)" }}>
-                  <circle cx={90} cy={90} r={PIE_R} fill="none" stroke="rgba(255,255,255,.06)" strokeWidth={22} />
+                  <circle cx={90} cy={90} r={PIE_R} fill="none" stroke="#e9e4da" strokeWidth={22} />
                   {pieSlices.map((s, i) => {
                     const len = s.w * PIE_C;
                     const el = (
@@ -1103,20 +1069,20 @@ export default function SignalScoreExplainer() {
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
                   <div className="font-display text-[46px] font-normal leading-none">{pScore}</div>
-                  <div className="mt-[2px] text-[10px] tracking-[1.5px] text-[#7d7a72]">
-                    <Ss caps />
+                  <div className="mt-[2px] text-[12px] text-muted">
+                    <Ss />
                   </div>
                 </div>
               </div>
             </Reveal>
 
             <Reveal delay={0.1}>
-              <div className="mb-[26px] inline-flex items-center gap-[14px] rounded-[16px] border border-white/[0.08] bg-[#141310] px-[22px] py-4">
-                <span className="text-[14px] font-semibold text-[#f4f0e8]">AI relevance signal</span>
+              <div className="mb-[26px] inline-flex items-center gap-[14px] rounded-[16px] border border-border bg-paper px-[22px] py-4">
+                <span className="text-[14px] font-semibold text-ink-text">AI relevance signal</span>
                 <button
                   onClick={() => dispatch({ type: "toggleRel" })}
                   className="relative h-[30px] w-[52px] cursor-pointer rounded-full border-none transition-colors duration-[250ms]"
-                  style={{ background: st.relAvail ? "#08c888" : "rgba(255,255,255,.16)" }}
+                  style={{ background: st.relAvail ? "#08c888" : "#8f8979" }}
                   aria-pressed={st.relAvail}
                   aria-label="Toggle AI relevance signal"
                 >
@@ -1126,8 +1092,8 @@ export default function SignalScoreExplainer() {
                   />
                 </button>
                 <span
-                  className="min-w-[26px] text-[13px] font-semibold"
-                  style={{ color: st.relAvail ? "#08c888" : "#7d7a72" }}
+                  className="min-w-[26px] text-[14px] font-semibold"
+                  style={{ color: st.relAvail ? "#046b4a" : "#6b6659" }}
                 >
                   {st.relAvail ? "On" : "Off"}
                 </span>
@@ -1138,12 +1104,12 @@ export default function SignalScoreExplainer() {
                 {pieSlices.map((s) => (
                   <div key={s.label} className="flex items-center gap-3">
                     <span className="h-[10px] w-[10px] flex-none rounded-full" style={{ background: s.color }} />
-                    <span className="font-display text-[15px] text-[#c9c6bd]">{s.label}</span>
+                    <span className="font-display text-[15px] text-ink-text">{s.label}</span>
                   </div>
                 ))}
               </div>
 
-              <p className="m-0 mt-5 text-[14px] leading-[1.6] text-[#8b887f]">
+              <p className="m-0 mt-5 text-[14px] leading-[1.6] text-body">
                 {st.relAvail
                   ? "Four components share the score. With the AI signal on, relevance takes its own slice of the ring."
                   : "Relevance is off. Its slice is gone, and the other three grow to fill the ring. The score never becomes undefined and never leaves the 0–100 scale."}{" "}
@@ -1157,14 +1123,14 @@ export default function SignalScoreExplainer() {
       </section>
 
       {/* ============ 07 GUARDRAILS + SEGMENTS ============ */}
-      <section className="bg-[#f4f0e8] px-6 py-[clamp(80px,12vw,140px)] text-[#14130d]">
-        <div className="mx-auto max-w-[1120px]">
-          <Reveal className="mb-[52px] max-w-[64ch]">
-            <Eyebrow n="07" label="Why you can trust the number" tone="tealDeep" />
-            <h2 className="m-0 mb-9 font-display text-[clamp(30px,5vw,52px)] font-normal leading-[1.05] tracking-[-0.02em]">
+      <section className="bg-[#f4f0e8] px-5 md:px-8 pb-[clamp(72px,9vw,128px)] text-ink">
+        <div className="mx-auto max-w-[1200px]">
+          <Reveal className="mb-[52px] max-w-[760px]">
+            <Eyebrow label="Why you can trust the number" onLight />
+            <h2 className="type-title m-0 mb-6">
               A metric you can defend, line by line, in front of a board.
             </h2>
-            <p className="m-0 text-[clamp(15px,2vw,18px)] leading-[1.6] text-[#5f5d56]">
+            <p className="m-0 text-[clamp(15px,2vw,18px)] leading-[1.6] text-body">
               Deterministic, unit-tested, and tuned from a single reviewed file.
               Every guardrail exists so the number holds up under scrutiny.
             </p>
@@ -1172,18 +1138,18 @@ export default function SignalScoreExplainer() {
 
           <div className="mb-[60px] grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] gap-[18px]">
             {GUARDRAILS.map((g, i) => (
-              <Reveal key={g.t} delay={i * 0.06} className="rounded-[18px] border border-[rgba(20,19,13,.08)] bg-white p-[26px]">
+              <Reveal key={g.t} delay={i * 0.06} className="rounded-[18px] border border-[rgba(20,19,13,.08)] bg-paper p-[26px]">
                 <h3 className="m-0 mb-3 font-display text-[17px] font-bold">{g.t}</h3>
-                <p className="m-0 text-[13.5px] leading-[1.55] text-[#6b6860]">{g.b}</p>
+                <p className="m-0 text-[14px] leading-[1.55] text-body">{g.b}</p>
               </Reveal>
             ))}
           </div>
 
-          <Reveal className="mb-9 max-w-[64ch]">
+          <Reveal className="mb-9 max-w-[760px]">
             <h2 className="m-0 mb-6 font-display text-[clamp(26px,4vw,40px)] font-normal leading-[1.08] tracking-[-0.02em]">
               The score becomes action. Every attendee gets a segment.
             </h2>
-            <p className="m-0 text-[clamp(14px,1.8vw,17px)] leading-[1.6] text-[#5f5d56]">
+            <p className="m-0 text-[clamp(14px,1.8vw,17px)] leading-[1.6] text-body">
               Classified by the room&apos;s own distribution, so thresholds scale with
               size and never hard-code a popularity bar. This is what tells an
               organizer who to seat next to whom, and who nearly slipped through.
@@ -1191,10 +1157,9 @@ export default function SignalScoreExplainer() {
           </Reveal>
           <div className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-4">
             {SEGMENTS.map((s, i) => (
-              <Reveal key={s.t} delay={i * 0.05} className="rounded-[18px] bg-[#14130d] p-6 text-[#f4f0e8]">
-                <div className="mb-4 h-8 w-8 rounded-full" style={{ background: s.c }} />
+              <Reveal key={s.t} delay={i * 0.05} className="rounded-[18px] bg-charcoal p-6 text-[#f4f0e8]">
                 <h3 className="m-0 mb-2.5 font-display text-[17px] font-bold">{s.t}</h3>
-                <p className="m-0 text-[13px] leading-[1.5] text-[#9a978f]">{s.d}</p>
+                <p className="m-0 text-[14px] leading-[1.5] text-on-dark">{s.d}</p>
               </Reveal>
             ))}
           </div>
@@ -1202,13 +1167,13 @@ export default function SignalScoreExplainer() {
       </section>
 
       {/* ============ PRIVACY ============ */}
-      <section className="bg-[#0b0b0c] px-6 py-[clamp(80px,12vw,130px)]">
+      <section className="bg-[#16150f] px-5 md:px-8 py-[clamp(72px,9vw,128px)]">
         <div className="mx-auto max-w-[820px] text-center">
           <Reveal>
-            <h2 className="m-0 mb-8 font-display text-[clamp(28px,5vw,48px)] font-normal leading-[1.08] tracking-[-0.02em]">
+            <h2 className="type-title m-0 mb-6">
               Personal scores are for one person only. Never a public ranking.
             </h2>
-            <p className="m-0 mx-auto max-w-[56ch] text-[clamp(15px,2vw,18px)] leading-[1.6] text-[#a7a49b]">
+            <p className="m-0 mx-auto max-w-[56ch] text-[clamp(15px,2vw,18px)] leading-[1.6] text-on-dark">
               Enforced at the database with row-level security. Every table is
               scoped per organization, all computation runs server-side, and
               attendees never receive anyone else&apos;s raw activity. Explainable to the
@@ -1220,17 +1185,16 @@ export default function SignalScoreExplainer() {
 
       {/* ============ 08 ROADMAP ============ */}
       <section
-        className="px-6 py-[clamp(80px,12vw,140px)]"
-        style={{ background: "linear-gradient(180deg,#100f0c,#0b0b0c)" }}
+        className="bg-[#16150f] px-5 md:px-8 pb-[clamp(72px,9vw,128px)]"
       >
-        <div className="mx-auto max-w-[1120px]">
-          <Reveal className="mb-12 max-w-[64ch]">
-            <Eyebrow n="08" label="Beyond a single room" />
-            <h2 className="m-0 mb-9 font-display text-[clamp(30px,5vw,52px)] font-normal leading-[1.05] tracking-[-0.02em]">
+        <div className="mx-auto max-w-[1200px]">
+          <Reveal className="mb-12 max-w-[760px]">
+            <Eyebrow label="Beyond a single room" />
+            <h2 className="type-title m-0 mb-6">
               A cross-event, human-verified layer: trust, opportunity, and real
               outcomes.
             </h2>
-            <p className="m-0 text-[clamp(15px,2vw,18px)] leading-[1.6] text-[#a7a49b]">
+            <p className="m-0 text-[clamp(15px,2vw,18px)] leading-[1.6] text-on-dark">
               The scores above read a single event from behavior. This layer adds
               what behavior alone can&apos;t see: off-platform follow-up, real
               outcomes, and trust built over repeated events. It also tracks a
@@ -1243,10 +1207,10 @@ export default function SignalScoreExplainer() {
               <Reveal
                 key={r.t}
                 delay={i * 0.08}
-                className="rounded-[20px] border border-white/[0.07] bg-[#141310] px-7 py-8"
+                className="rounded-[20px] border border-line-dark bg-charcoal-2 px-7 py-8"
               >
                 <h3 className="m-0 mb-3 font-display text-[20px] font-bold text-[#f4f0e8]">{r.t}</h3>
-                <p className="m-0 text-[14px] leading-[1.6] text-[#9a978f]">{r.b}</p>
+                <p className="m-0 text-[14px] leading-[1.6] text-on-dark">{r.b}</p>
               </Reveal>
             ))}
           </div>
@@ -1254,27 +1218,27 @@ export default function SignalScoreExplainer() {
       </section>
 
       {/* ============ FAQ (added helper) ============ */}
-      <section className="bg-[#0b0b0c] px-6 pb-[clamp(80px,12vw,120px)]">
+      <section className="bg-[#16150f] px-5 md:px-8 pb-[clamp(72px,9vw,128px)]">
         <div className="mx-auto max-w-[820px]">
           <Reveal className="mb-9">
-            <Eyebrow n="09" label="Straight answers" />
-            <h2 className="m-0 font-display text-[clamp(28px,4.5vw,44px)] font-normal leading-[1.08] tracking-[-0.02em]">
+            <Eyebrow label="Straight answers" />
+            <h2 className="type-title m-0">
               The questions people ask first.
             </h2>
           </Reveal>
           <div className="flex flex-col gap-3">
             {FAQ.map((f, i) => (
               <Reveal key={f.q} delay={i * 0.04}>
-                <details className="group rounded-[16px] border border-white/[0.08] bg-[#141310] px-6 py-5 [&_summary]:list-none">
+                <details className="group rounded-[16px] border border-line-dark bg-charcoal-2 px-6 py-5 [&_summary]:list-none">
                   <summary className="flex cursor-pointer items-center justify-between gap-4 font-display text-[17px] font-bold text-[#f4f0e8]">
                     {f.q}
-                    <span className="flex-none text-[#08c888] transition-transform duration-300 group-open:rotate-45">
+                    <span className="flex-none text-teal transition-transform duration-300 group-open:rotate-45">
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                         <path d="M12 5v14M5 12h14" />
                       </svg>
                     </span>
                   </summary>
-                  <p className="m-0 mt-3 text-[14.5px] leading-[1.6] text-[#9a978f]">{f.a}</p>
+                  <p className="m-0 mt-3 text-[14.5px] leading-[1.6] text-on-dark">{f.a}</p>
                 </details>
               </Reveal>
             ))}
@@ -1283,37 +1247,20 @@ export default function SignalScoreExplainer() {
       </section>
 
       {/* ============ CTA ============ */}
-      <section className="bg-[#0b0b0c] px-6 py-[clamp(90px,13vw,150px)] text-center">
+      <section className="bg-[#16150f] px-5 md:px-8 pb-[clamp(72px,9vw,128px)] text-center">
         <Reveal className="mx-auto max-w-[720px]">
-          <h2 className="m-0 mb-6 font-display text-[clamp(32px,6vw,60px)] font-normal leading-[1.02] tracking-[-0.03em]">
+          <h2 className="type-title m-0 mb-6">
             Measure what a room is really worth.
           </h2>
-          <p className="m-0 mx-auto mb-10 max-w-[52ch] text-[clamp(16px,2.2vw,19px)] leading-[1.55] text-[#a7a49b]">
+          <p className="m-0 mx-auto mb-10 max-w-[52ch] text-[clamp(16px,2.2vw,19px)] leading-[1.55] text-on-dark">
             See <Ss /> run on your own events, with a report you can hand to a
             sponsor or a board.
           </p>
           <div className="flex flex-wrap justify-center gap-[14px]">
-            <a
-              href={links.contact}
-              className="inline-flex items-center justify-center rounded-full bg-[#08c888] px-[34px] py-[17px] text-[15px] font-bold leading-none text-[#14130d] transition-transform hover:-translate-y-0.5"
-            >
-              Talk to our team
-            </a>
-            <Link
-              href="/"
-              className="inline-flex items-center justify-center rounded-full border border-white/20 px-[34px] py-[17px] text-[15px] font-semibold leading-none text-[#f4f0e8] transition-colors hover:border-white/40"
-            >
+            <Button href={links.contact}>Talk to our team</Button>
+            <Button href="/" variant="onDark">
               Back to LiveConnect
-            </Link>
-          </div>
-          <div className="mt-16 flex justify-center">
-            <Image
-              src="/assets/liveconnect_clr_w.svg"
-              alt="LiveConnect"
-              width={125}
-              height={22}
-              style={{ height: 22, width: "auto" }}
-            />
+            </Button>
           </div>
         </Reveal>
       </section>
@@ -1353,15 +1300,17 @@ function PlaygroundSlider({
         <span className="flex items-center gap-2 text-[15px] font-semibold">
           {label}
           {tier && (
-            <span className="rounded-full bg-[rgba(10,143,98,.12)] px-[8px] py-[2px] text-[9.5px] font-semibold uppercase tracking-[1px] text-[#0a8f62]">
+            <span className="rounded-full bg-cream-2 px-[8px] py-[2px] text-[12.5px] font-semibold text-teal-ink">
               {tier}
             </span>
           )}
         </span>
-        <span className="font-display text-[20px] text-[#0a8f62]">{display}</span>
+        <span className="font-display text-[20px] text-teal-ink">{display}</span>
       </div>
       <input
         type="range"
+        aria-label={label}
+        aria-valuetext={display}
         className={onLight ? "ss-range onlight" : "ss-range"}
         min={min}
         max={max}
@@ -1369,7 +1318,7 @@ function PlaygroundSlider({
         value={value}
         onChange={(e) => onChange(+e.target.value)}
       />
-      <p className="m-0 mt-[9px] text-[12.5px] text-[#8a877f]">{hint}</p>
+      <p className="m-0 mt-[9px] text-[14px] text-muted">{hint}</p>
     </div>
   );
 }
