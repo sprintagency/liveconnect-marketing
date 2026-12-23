@@ -20,7 +20,7 @@ export default function SignalScorePage() {
   return (
     <>
       <Nav />
-      <main>
+      <main id="main">
         <SignalScoreExplainer />
       </main>
       <Footer />

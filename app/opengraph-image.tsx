@@ -16,7 +16,7 @@ export default async function Image() {
       readFile(fontPath("Nexa-Light.woff")),
       readFile(fontPath("Inter-400.woff")),
       readFile(fontPath("Inter-700.woff")),
-      readFile(join(process.cwd(), "public", "assets", "event-hero.png")),
+      readFile(join(process.cwd(), "public", "assets", "event-mixer.png")),
       readFile(join(process.cwd(), "public", "assets", "liveconnect_clr_w.svg")),
     ]);
 

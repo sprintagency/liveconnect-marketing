@@ -1,35 +1,33 @@
 @import "tailwindcss";
 
 /* ============================================================
-   Design tokens (from the LiveConnect handoff)
-   Stark cream + near-black enterprise palette; teal as accent.
+   Design tokens. Cream + warm near-black; teal as accent.
+
+   Teal has two jobs, so it has two tokens:
+     teal      fills and text on DARK surfaces
+     teal-ink  text and icons on LIGHT surfaces (teal on cream is
+               only 1.9:1; teal-ink is 5.8:1)
    ============================================================ */
 @theme {
   --color-ink: #14130d;
   --color-ink-text: #1a1912;
   --color-charcoal: #16150f;
-  --color-charcoal-2: #1b1a13;
-  --color-charcoal-3: #201d15;
-  --color-nav: #0a0a0b;
-  --color-footer: #100f0a;
+  --color-charcoal-2: #211f17;
+  --color-line-dark: #38342a;
 
+  --color-paper: #fcfaf6;
   --color-cream: #f4f0e8;
   --color-cream-2: #e9e4da;
-  --color-cream-3: #e3ddd1;
 
   --color-border: #ddd6c8;
-  --color-border-2: #dbd4c6;
 
-  --color-body: #7a7468;
-  --color-muted: #a29c8e;
-  --color-muted-2: #928c7f;
-  --color-on-dark: #aaa497;
-  --color-on-dark-2: #b1aa9c;
+  --color-body: #5c574c;
+  --color-muted: #6b6659;
+  --color-on-dark: #b1aa9c;
   --color-light-dark: #cec7b8;
-  --color-light-dark-2: #d9d3c6;
 
   --color-teal: #08c888;
-  --color-teal-dark: #05a870;
+  --color-teal-ink: #046b4a;
   --color-live: #37d67a;
 
   --font-display: "nexa", var(--font-inter), "Inter", sans-serif;
@@ -69,12 +67,20 @@
   select {
     font-family: var(--font-body);
   }
-  input:focus,
-  textarea:focus,
-  select:focus {
-    outline: none;
-    border-color: var(--color-teal) !important;
-    box-shadow: 0 0 0 3px rgba(8, 200, 136, 0.18) !important;
+  /* One focus treatment everywhere: teal-ink on light, teal on .on-dark */
+  :focus-visible {
+    outline: 2px solid var(--color-teal-ink);
+    outline-offset: 3px;
+  }
+  .on-dark :focus-visible,
+  .on-dark:focus-visible {
+    outline-color: var(--color-teal);
+  }
+  section[id] {
+    scroll-margin-top: 72px;
+  }
+  button {
+    cursor: pointer;
   }
   ::placeholder {
     color: var(--color-muted);
@@ -82,197 +88,103 @@
 }
 
 /* ============================================================
-   Keyframes (verbatim from the prototype)
+   Type and layout primitives. Every section uses these, so
+   heading sizes and page gutters can't drift apart.
    ============================================================ */
-@keyframes lcpulse {
-  0% {
-    transform: scale(0.9);
-    opacity: 0.9;
+@utility shell {
+  width: 100%;
+  max-width: 1264px;
+  margin-inline: auto;
+  padding-inline: 20px;
+  @media (width >= 48rem) {
+    padding-inline: 32px;
   }
-  70% {
-    transform: scale(2.4);
+}
+@utility section-y {
+  padding-block: clamp(72px, 9vw, 128px);
+}
+@utility type-hero {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(38px, 4.4vw, 62px);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+@utility type-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(32px, 4vw, 52px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+@utility type-card {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(21px, 2vw, 25px);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+@utility type-lead {
+  font-size: clamp(16.5px, 1.4vw, 18.5px);
+  line-height: 1.55;
+}
+
+/* ============================================================
+   Motion. Used only where something is actually happening:
+   a person checks in, a screen changes, a step advances.
+   ============================================================ */
+@keyframes lcRowIn {
+  from {
+    grid-template-rows: 0fr;
     opacity: 0;
   }
-  100% {
-    opacity: 0;
-  }
-}
-@keyframes lcfloat {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-}
-@keyframes lcUp {
-  0% {
-    transform: translateY(0);
-  }
-  100% {
-    transform: translateY(-50%);
-  }
-}
-@keyframes lcDown {
-  0% {
-    transform: translateY(-50%);
-  }
-  100% {
-    transform: translateY(0);
-  }
-}
-@keyframes lcMarqueeX {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
-}
-@keyframes lcLiveGlow {
-  0%,
-  100% {
-    box-shadow:
-      0 0 0 1px rgba(8, 200, 136, 0.55),
-      0 0 14px 0 rgba(8, 200, 136, 0.35);
-  }
-  50% {
-    box-shadow:
-      0 0 0 1px rgba(8, 200, 136, 0.9),
-      0 0 26px 4px rgba(8, 200, 136, 0.6);
-  }
-}
-@keyframes lcLiveDot {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgba(55, 214, 122, 0.55);
+  to {
+    grid-template-rows: 1fr;
     opacity: 1;
   }
-  50% {
-    box-shadow: 0 0 10px 2px rgba(55, 214, 122, 0.9);
-    opacity: 0.85;
+}
+@keyframes lcScreenIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
-
-/* White-label brand cycle: fades accent elements through brand colors
-   to demonstrate that organizers can run the app under any palette. */
-@keyframes lcBrandBg {
-  0%,
-  100% {
-    background-color: #08c888;
+@keyframes lcStep {
+  from {
+    transform: scaleX(0);
   }
-  20% {
-    background-color: #f97316;
-  }
-  40% {
-    background-color: #2563eb;
-  }
-  60% {
-    background-color: #7c3aed;
-  }
-  80% {
-    background-color: #e11d48;
+  to {
+    transform: scaleX(1);
   }
 }
-@keyframes lcBrandText {
-  0%,
-  100% {
-    color: #08c888;
-  }
-  20% {
-    color: #f97316;
-  }
-  40% {
-    color: #2563eb;
-  }
-  60% {
-    color: #7c3aed;
-  }
-  80% {
-    color: #e11d48;
-  }
+.row-in {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: lcRowIn 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.brand-bg {
-  animation: lcBrandBg 14s ease-in-out infinite;
+.row-in > * {
+  overflow: hidden;
+  min-height: 0;
 }
-.brand-text {
-  animation: lcBrandText 14s ease-in-out infinite;
+.screen-in {
+  animation: lcScreenIn 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-
-.anim-float {
-  animation: lcfloat 6s ease-in-out infinite;
-}
-.anim-pulse {
-  animation: lcpulse 2s ease-out infinite;
-}
-.live-chip {
-  animation: lcLiveGlow 2.6s ease-in-out infinite;
-}
-.live-chip-dot {
-  animation: lcLiveDot 2.6s ease-in-out infinite;
-}
-.marquee-track {
-  animation: lcMarqueeX 42s linear infinite;
-}
-.wall-col-a {
-  animation: lcUp 55s linear infinite;
-  will-change: transform;
-}
-.wall-col-b {
-  animation: lcDown 67s linear infinite;
-  will-change: transform;
-}
-.wall-col-c {
-  animation: lcUp 47s linear infinite;
-  will-change: transform;
-}
-
-/* Edge-fade masks */
-.mask-x {
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 8%,
-    #000 92%,
-    transparent
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 8%,
-    #000 92%,
-    transparent
-  );
-}
-.mask-y {
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 13%,
-    #000 87%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    #000 13%,
-    #000 87%,
-    transparent 100%
-  );
+.step-progress {
+  transform-origin: left;
+  animation: lcStep 5.5s linear forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .anim-float,
-  .anim-pulse,
-  .live-chip,
-  .live-chip-dot,
-  .marquee-track,
-  .brand-bg,
-  .brand-text,
-  .wall-col-a,
-  .wall-col-b,
-  .wall-col-c {
-    animation: none !important;
+  html {
+    scroll-behavior: auto;
+  }
+  .row-in,
+  .screen-in,
+  .step-progress {
+    animation: none;
   }
 }

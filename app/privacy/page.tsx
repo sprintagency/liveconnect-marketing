@@ -26,7 +26,7 @@ function Section({
 }) {
   return (
     <section className="mt-11">
-      <h2 className="font-display text-[23px] font-normal tracking-[-0.4px] text-ink-text md:text-[27px]">
+      <h2 className="type-card text-ink-text">
         {title}
       </h2>
       <div className="mt-4 flex flex-col gap-4 text-[16px] leading-[1.62] text-body">
@@ -38,7 +38,7 @@ function Section({
 
 function List({ children }: { children: React.ReactNode }) {
   return (
-    <ul className="flex list-disc flex-col gap-[10px] pl-5 marker:text-teal">
+    <ul className="flex list-disc flex-col gap-[10px] pl-5 marker:text-teal-ink">
       {children}
     </ul>
   );
@@ -52,22 +52,19 @@ export default function PrivacyPage() {
   return (
     <>
       <Nav />
-      <main className="bg-cream">
+      <main id="main" className="bg-cream">
         <header className="border-b border-border">
-          <div className="mx-auto max-w-[760px] px-5 pb-10 pt-16 md:px-7 md:pt-20">
-            <div className="text-[12.5px] font-extrabold tracking-[2px] text-teal-dark">
-              LEGAL
-            </div>
-            <h1 className="mt-3 font-display text-[34px] font-normal leading-[1.1] tracking-[-1px] text-ink-text md:text-[44px]">
+          <div className="mx-auto max-w-[784px] px-5 pb-10 pt-16 md:px-8 md:pt-20">
+            <h1 className="type-title">
               Privacy Policy
             </h1>
-            <p className="mt-4 text-[15px] text-muted-2">
+            <p className="mt-4 text-[15px] text-muted">
               Last updated July 17, 2026
             </p>
           </div>
         </header>
 
-        <div className="mx-auto max-w-[760px] px-5 pb-24 pt-8 md:px-7">
+        <div className="mx-auto max-w-[784px] px-5 pb-24 pt-8 md:px-8">
           <div className="flex flex-col gap-4 text-[16px] leading-[1.62] text-body">
             <p>
               This Privacy Policy explains how LiveConnect (

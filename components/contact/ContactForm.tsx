@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, CheckCircle } from "@/components/icons";
+import { buttonClass } from "@/components/site/Button";
+import { ArrowRight, Check } from "@/components/icons";
 
 const EVENT_TYPES = [
   "Conference or summit",
@@ -17,9 +18,10 @@ const FALLBACK_MAILTO =
 
 type Status = "idle" | "submitting" | "sent" | "error";
 
-const labelCls = "text-[13px] font-bold text-[#3a3a30]";
+const labelCls = "text-[15px] font-semibold";
 const fieldCls =
-  "w-full rounded-[11px] border-[1.5px] border-border bg-white px-[15px] py-[13px] text-[15px] text-ink-text";
+  "h-[52px] w-full rounded-[14px] border border-[#8f8979] bg-paper px-4 text-[16px] text-ink-text transition-colors hover:border-ink-text";
+const optional = <span className="font-normal text-muted"> (optional)</span>;
 
 export default function ContactForm() {
   const [status, setStatus] = useState<Status>("idle");
@@ -45,68 +47,64 @@ export default function ContactForm() {
 
   if (status === "sent") {
     return (
-      <div className="mt-[26px] flex items-start gap-[14px] rounded-[16px] border border-border bg-white p-[26px]">
-        <span className="flex h-[34px] w-[34px] flex-none items-center justify-center rounded-full bg-teal">
-          <CheckCircle size={18} className="text-ink" strokeWidth={3} />
+      <div role="status" className="mt-8 rounded-[24px] bg-cream-2 p-7 sm:p-8">
+        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-teal text-ink">
+          <Check size={22} strokeWidth={3} />
         </span>
-        <div>
-          <div className="font-display text-[18px] font-normal text-ink-text">
-            Thanks, your message is on its way
-          </div>
-          <p className="mt-2 text-[14px] leading-[1.4] text-body">
-            Our team will get back to you within one business day. If you need
-            us sooner, email us directly at{" "}
-            <a
-              href={FALLBACK_MAILTO}
-              className="font-bold text-[#0a8f5f]"
-            >
-              graham@madebysprint.com
-            </a>
-            .
-          </p>
-        </div>
+        <div className="type-card mt-5">Thanks, your message is on its way</div>
+        <p className="mt-3 text-[16px] leading-[1.55] text-body">
+          Our team will get back to you within one business day. If you need us
+          sooner, email{" "}
+          <a href={FALLBACK_MAILTO} className="font-semibold text-teal-ink underline underline-offset-4">
+            graham@madebysprint.com
+          </a>
+          .
+        </p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={onSubmit} className="mt-[26px] flex flex-col gap-4">
-      <div className="grid grid-cols-1 gap-[14px] sm:grid-cols-2">
-        <label className="flex flex-col gap-[7px]">
+    <form onSubmit={onSubmit} className="mt-8 flex flex-col gap-5">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <label className="flex flex-col gap-2">
           <span className={labelCls}>Full name</span>
-          <input name="name" type="text" required placeholder="Jane Doe" className={fieldCls} />
+          <input name="name" type="text" autoComplete="name" required placeholder="Jane Doe" className={fieldCls} />
         </label>
-        <label className="flex flex-col gap-[7px]">
+        <label className="flex flex-col gap-2">
           <span className={labelCls}>Work email</span>
-          <input name="email" type="email" required placeholder="you@org.com" className={fieldCls} />
+          <input name="email" type="email" autoComplete="email" required placeholder="you@org.com" className={fieldCls} />
         </label>
       </div>
-      <div className="grid grid-cols-1 gap-[14px] sm:grid-cols-2">
-        <label className="flex flex-col gap-[7px]">
-          <span className={labelCls}>Organization</span>
-          <input name="org" type="text" placeholder="Your company or chamber" className={fieldCls} />
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <label className="flex flex-col gap-2">
+          <span className={labelCls}>Organization{optional}</span>
+          <input name="org" type="text" autoComplete="organization" placeholder="Your company or chamber" className={fieldCls} />
         </label>
-        <label className="flex flex-col gap-[7px]">
+        <label className="flex flex-col gap-2">
           <span className={labelCls}>Event type</span>
-          <select name="etype" className={fieldCls} defaultValue={EVENT_TYPES[0]}>
+          <select
+            name="etype"
+            className={`${fieldCls} appearance-none bg-[url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='16'%20height='16'%20fill='none'%20stroke='%231a1912'%20stroke-width='2'%20stroke-linecap='round'%3E%3Cpath%20d='m3.5%206%204.5%204.5L12.5%206'/%3E%3C/svg%3E")] bg-[position:right_16px_center] bg-no-repeat pr-11`}
+            defaultValue={EVENT_TYPES[0]}>
             {EVENT_TYPES.map((t) => (
               <option key={t}>{t}</option>
             ))}
           </select>
         </label>
       </div>
-      <label className="flex flex-col gap-[7px]">
-        <span className={labelCls}>How can we help?</span>
+      <label className="flex flex-col gap-2">
+        <span className={labelCls}>How can we help?{optional}</span>
         <textarea
           name="message"
           rows={4}
           placeholder="Tell us about your events and what you're looking for."
-          className={`${fieldCls} resize-y`}
+          className={`${fieldCls} h-auto min-h-[132px] resize-y py-3.5 leading-[1.5]`}
         />
       </label>
 
       {status === "error" && (
-        <p className="text-[13px] font-semibold text-[#b3402f]">
+        <p role="alert" className="text-[15px] font-semibold leading-[1.5] text-[#a3341f]">
           Something went wrong sending your message. Please email us directly at{" "}
           <a href={FALLBACK_MAILTO} className="underline">
             graham@madebysprint.com
@@ -118,14 +116,11 @@ export default function ContactForm() {
       <button
         type="submit"
         disabled={status === "submitting"}
-        className="mt-1 flex w-full items-center justify-center gap-[9px] rounded-[12px] bg-teal py-[15px] font-display text-[16px] font-normal leading-none text-ink shadow-[0_12px_26px_rgba(8,200,136,0.3)] transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-70"
+        className={`${buttonClass()} mt-2 w-full disabled:cursor-not-allowed disabled:opacity-60`}
       >
         {status === "submitting" ? "Sending…" : "Send to our team"}
         {status !== "submitting" && <ArrowRight />}
       </button>
-      <p className="mt-1.5 text-[12.5px] leading-[1.4] text-muted-2">
-        You&apos;ll hear back within 24 hours from a LiveConnect representative.
-      </p>
     </form>
   );
 }
